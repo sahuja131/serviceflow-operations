@@ -1,4 +1,4 @@
-# ServiceFlow
+# ServiceFlow Operations MVP
 
 A local service operations demo for a small home services team. An owner records a customer request, assigns an employee and tracks it through completion. Employees can see and advance their own assigned work. The demo uses fictional data throughout.
 
@@ -8,7 +8,7 @@ A local service operations demo for a small home services team. An owner records
 
 Use Python 3.12, Node.js 22 or 24, and npm. Use an ordinary non-root account. Setup needs a network connection to fetch open-source dependencies. No hosted services, API keys or separate database installation are required on supported platforms.
 
-From the extracted `serviceflow/` directory on Linux or macOS, run these commands.
+From the project root on Linux or macOS, run these commands.
 
 ```sh
 python3.12 -m venv .venv
@@ -90,6 +90,17 @@ npm run test:e2e
 The API suite uses its own temporary PostgreSQL cluster. It checks persistence, validation, invalid transitions, cross-business and employee boundaries, reassignment and competing writes. The Playwright suite launches the built app with a separate temporary cluster on port 8143. It exercises the owner-to-employee handoff, mobile filtering, read failures and stale edits. Set `CHROMIUM_PATH` to a suitable existing executable to skip the browser download. Close any process using 8143 first. Both suites ignore `SERVICEFLOW_DATABASE_URL`.
 
 Python versions are pinned in `requirements.txt` from `requirements.in`. The frontend lockfile is `web/package-lock.json`. Dependency directories and build outputs are intentionally excluded.
+
+## Verified behaviour
+
+This AI-assisted portfolio project was tested on Linux x86-64 with Python 3.12.16, Node.js 24.24.0, npm 11.21.3, Next.js 16.5.3, React 19.3.1, TypeScript 5.9.3 and FastAPI 0.170.1. PostgreSQL ran locally through pgserver 0.1.4.
+
+- All 11 PostgreSQL API integration tests passed. Coverage includes employee visibility, workflow validation, competing updates and cross-business isolation.
+- All four Playwright 1.66.1 scenarios passed in Chromium 158.0.8127.0. They cover a full handoff, mobile filtering, recovery from a failed read and handling a stale update.
+- The production web build, TypeScript, Prettier and Ruff 0.17.8 checks passed. The API test client emitted a deprecation warning about its httpx integration.
+- A separate check used the normal launcher and a fresh folder with no external database configured. After creating and assigning one fictional request, the first restart retained the assignment. After the assigned employee completed the job, a second restart showed ten total requests and three completed, with no duplicate seed rows.
+
+To repeat the last check, use the walkthrough above from a fresh copy. Restart after step 2, repeat the employee checks in step 3, then restart before step 4. Use the default persistent mode. A temporary run discards its records on exit.
 
 ## Limits and next milestones
 
